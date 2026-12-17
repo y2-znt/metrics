@@ -39,3 +39,18 @@ test("handles partial profiles and rejects missing summaries", () => {
   assert.equal(profile.guild, undefined)
   assert.throws(() => parseProfile("<main>Not found</main>"), /No public/)
 })
+
+test("uses Metrics by default and supports the Promethee profile layout", async () => {
+  for (const style of ["metrics", "promethee"]) {
+    const q = {promethee: true, "promethee.sections": "focus, league"}
+    if (style === "promethee")
+      q["promethee.style"] = style
+    const promethee = await run(q)
+    assert.equal(promethee.style, style)
+    const html = await ejs.renderFile("source/templates/classic/partials/promethee.ejs", {plugins: {promethee}})
+    assert.equal(html.includes("promethee-profile"), style === "promethee")
+    assert.match(html, /754h 49m/)
+    assert.match(html, /392 of 454/)
+    assert.doesNotMatch(html, /Level 130|Olympe|Followers|Sessions/)
+  }
+})

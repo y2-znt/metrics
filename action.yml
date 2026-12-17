@@ -1261,6 +1261,10 @@ inputs:
     description: Displayed profile sections
     default: <default-value>
 
+  plugin_promethee_style:
+    description: Use the Classic Metrics layout or the dark Promethee profile layout
+    default: <default-value>
+
   # ====================================================================================
   # 🕹️ Steam
 

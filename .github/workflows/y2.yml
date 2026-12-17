@@ -96,3 +96,4 @@ jobs:
           base: ""
           plugin_promethee: yes
           plugin_promethee_user: y2_znt
+          plugin_promethee_style: metrics
