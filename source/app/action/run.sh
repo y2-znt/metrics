@@ -69,6 +69,16 @@ if [[ $METRICS_SOURCE == "lowlighter" ]]; then
 else
   echo "Using a forked version"
   METRICS_IMAGE=metrics:forked-$METRICS_VERSION
+  # Use the image published by the fork's own workflow (y2-image.yml) when available
+  if [[ ! $METRICS_USE_PREBUILT_IMAGE =~ ^([Ff]alse|[Oo]ff|[Nn]o|0)$ ]]; then
+    METRICS_FORK_IMAGE=ghcr.io/$(echo $METRICS_SOURCE | tr '[:upper:]' '[:lower:]')/metrics:master
+    echo "Trying pre-built fork image $METRICS_FORK_IMAGE"
+    if docker image pull $METRICS_FORK_IMAGE; then
+      METRICS_IMAGE=$METRICS_FORK_IMAGE
+    else
+      echo "Failed to pull fork image from GitHub registry, will rebuild it locally"
+    fi
+  fi
 fi
 echo "Image name: $METRICS_IMAGE"
 
