@@ -24,12 +24,13 @@ test("reads the public summary and filters rendered sections", async () => {
   const html = await ejs.renderFile("source/templates/classic/partials/promethee.ejs", {plugins: {promethee}})
   assert.match(html, /754h 49m/)
   assert.match(html, /Legend/)
-  assert.doesNotMatch(html, /Level 130|Olympe|Followers|Sessions/)
+  assert.doesNotMatch(html, /Level 130|Olympe|followers|sessions/i)
 })
 
 test("skips disabled profiles and rejects invalid handles", async () => {
   assert.equal(await run({}), null)
-  await assert.rejects(run({promethee: true, "promethee.user": "../test"}), /Invalid Promethee/)
+  for (const handle of ["../test", ".", ".."])
+    await assert.rejects(run({promethee: true, "promethee.user": handle}), /Invalid Promethee/)
 })
 
 test("handles partial profiles and rejects missing summaries", () => {
@@ -40,17 +41,8 @@ test("handles partial profiles and rejects missing summaries", () => {
   assert.throws(() => parseProfile("<main>Not found</main>"), /No public/)
 })
 
-test("uses Metrics by default and supports the Promethee profile layout", async () => {
-  for (const style of ["metrics", "promethee"]) {
-    const q = {promethee: true, "promethee.sections": "focus, league"}
-    if (style === "promethee")
-      q["promethee.style"] = style
-    const promethee = await run(q)
-    assert.equal(promethee.style, style)
-    const html = await ejs.renderFile("source/templates/classic/partials/promethee.ejs", {plugins: {promethee}})
-    assert.equal(html.includes("promethee-profile"), style === "promethee")
-    assert.match(html, /754h 49m/)
-    assert.match(html, /392 of 454/)
-    assert.doesNotMatch(html, /Level 130|Olympe|Followers|Sessions/)
-  }
+test("rejects a profile missing all requested fields", async () => {
+  const partial = {...imports, axios: {get: () => ({data: "<main><li>1 session</li></main>"})}}
+  const q = {promethee: true, "promethee.user": "y2_znt", "promethee.sections": "league"}
+  await assert.rejects(plugin({q, imports: partial, data: {}, account: "user"}, {enabled: true}), /unavailable/)
 })

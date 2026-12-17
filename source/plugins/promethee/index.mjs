@@ -25,9 +25,9 @@ export default async function({q, imports, data, account}, {enabled = false, ext
     const plugin = imports.metadata.plugins.promethee
     if (!q.promethee || !plugin.enabled(enabled, {extras}))
       return null
-    const {user, sections, style} = plugin.inputs({data, account, q})
+    const {user, sections} = plugin.inputs({data, account, q})
     const handle = user.trim().replace(/^@/, "")
-    if (!/^[\w.-]+$/.test(handle))
+    if (!/^[\w.-]+$/.test(handle) || /^\.{1,2}$/.test(handle))
       throw new Error("Invalid Promethee username")
     const {data: html} = await imports.axios.get(`https://www.promethee.io/${handle}`, {
       timeout: 10000, maxContentLength: 1024 * 1024, maxRedirects: 0,
@@ -35,7 +35,7 @@ export default async function({q, imports, data, account}, {enabled = false, ext
     const stats = parseProfile(html)
     if (!sections.some(key => stats[key]))
       throw new Error("Selected Promethee statistics unavailable")
-    return {user: handle, sections, style, ...stats}
+    return {user: handle, sections, ...stats}
   }
   catch (error) {
     throw imports.format.error(error)

@@ -23,8 +23,3 @@ inputs:
     format: comma-separated
     values: [focus, sessions, streak, level, league, guild, followers]
     default: focus, sessions, streak, level, league, guild, followers
-  plugin_promethee_style:
-    description: Use the Classic Metrics layout or the dark Promethee profile layout
-    type: string
-    values: [metrics, promethee]
-    default: metrics
