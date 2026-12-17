@@ -1,3 +1,4 @@
+import sharp from "sharp"
 import assert from "node:assert/strict"
 import test from "node:test"
 import ejs from "ejs"
@@ -45,4 +46,38 @@ test("rejects a profile missing all requested fields", async () => {
   const partial = {...imports, axios: {get: () => ({data: "<main><li>1 session</li></main>"})}}
   const q = {promethee: true, "promethee.user": "y2_znt", "promethee.sections": "league"}
   await assert.rejects(plugin({q, imports: partial, data: {}, account: "user"}, {enabled: true}), /unavailable/)
+})
+
+async function withActivity(image) {
+  const axios = {get: requested => {
+    if (requested === url)
+      return mock({url})
+    assert.equal(requested, `${url}/og.png`)
+    return {data: image, headers: {date: "Thu, 17 Dec 2026 19:00:00 GMT"}}
+  }}
+  const q = {promethee: true, "promethee.user": "y2_znt", "promethee.sections": "streak"}
+  return plugin({q, account: "user", data: {}, imports: {...imports, sharp, axios}}, {enabled: true})
+}
+
+test("renders two weeks in order and keeps inactive days at the end", async () => {
+  const pixels = Buffer.alloc(1200 * 630 * 3, 42)
+  // Friday two weeks ago, then Monday of the current week.
+  pixels.set([221, 93, 58], (162 * 1200 + 686) * 3)
+  pixels.set([151, 68, 36], (98 * 1200 + 718) * 3)
+  const image = await sharp(pixels, {raw: {width: 1200, height: 630, channels: 3}}).png().toBuffer()
+  const promethee = await withActivity(image)
+  assert.deepEqual(promethee.activity, [4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0])
+  const html = await ejs.renderFile("source/templates/classic/partials/promethee.ejs", {plugins: {promethee}})
+  assert.equal(html.match(/<circle /g).length, 14)
+})
+
+test("keeps the streak without dots if the image is unreadable or the palette changes", async () => {
+  const unknown = await sharp({create: {width: 1200, height: 630, channels: 3, background: "blue"}}).png().toBuffer()
+  for (const image of [Buffer.from("unavailable"), unknown]) {
+    const promethee = await withActivity(image)
+    assert.equal(promethee.activity, null)
+    const html = await ejs.renderFile("source/templates/classic/partials/promethee.ejs", {plugins: {promethee}})
+    assert.match(html, /40-day streak/)
+    assert.doesNotMatch(html, /<circle /)
+  }
 })

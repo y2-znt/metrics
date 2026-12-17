@@ -25,6 +25,8 @@
 
 Reads the public profile summary without a token. The figures reflect the most recent snapshot published by Promethee. Unavailable fields are omitted. Changes to the public HTML may require parser updates.
 
+The streak includes 14 dots, oldest first. Brighter dots indicate more focus activity. These are approximate levels sampled from the public share image, not measured durations. If that image is unavailable or unrecognized, only the streak count is shown.
+
 ## Options
 <!--options-->
 <table>
