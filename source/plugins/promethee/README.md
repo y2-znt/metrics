@@ -25,7 +25,7 @@
 
 Reads the public profile summary without a token. The figures reflect the most recent snapshot published by Promethee. Unavailable fields are omitted. Changes to the public HTML may require parser updates.
 
-The streak includes 14 dots, oldest first. Brighter dots indicate more focus activity. These are approximate levels sampled from the public share image, not measured durations. If that image is unavailable or unrecognized, only the streak count is shown.
+The streak includes 14 dots, oldest first. Brighter dots indicate more focus activity. The public profile supplies daily focus seconds for the last 14 UTC dates. Missing days count as zero. Positive durations use four shades with thresholds at 1, 2 and 5 hours. If history is unavailable, the plugin estimates levels from the share image or displays only the streak count. The guild icon falls back to the generic organization symbol.
 
 ## Options
 <!--options-->

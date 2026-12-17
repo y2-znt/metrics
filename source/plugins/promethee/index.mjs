@@ -1,3 +1,4 @@
+import { publicProfile } from "./public-profile.mjs"
 import { readFile } from "node:fs/promises"
 import { JSDOM } from "jsdom"
 
@@ -72,7 +73,11 @@ export default async function({q, imports, data, account}, {enabled = false, ext
     const stats = parseProfile(html)
     if (!sections.some(key => stats[key]))
       throw new Error("Selected Promethee statistics unavailable")
-    if (sections.includes("streak") && stats.streak)
+    const guild = sections.includes("guild") && stats.guild
+    const streak = sections.includes("streak") && stats.streak
+    if (guild || streak)
+      Object.assign(stats, await publicProfile(url, guild, imports).catch(() => ({})))
+    if (streak && !stats.activity)
       stats.activity = await activity(url, imports)
     if (sections.includes("league") && stats.league) {
       const league = stats.league.toLowerCase()

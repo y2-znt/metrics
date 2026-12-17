@@ -1,3 +1,4 @@
+import { focusLevels } from "../source/plugins/promethee/public-profile.mjs"
 import sharp from "sharp"
 import assert from "node:assert/strict"
 import test from "node:test"
@@ -99,4 +100,16 @@ test("uses a distinct embedded badge for each known league and a trophy otherwis
     }
   }
   assert.equal(badges.size, 6)
+})
+
+test("uses 14 UTC dates in chronological order and preserves missing days", () => {
+  const now = new Date("2026-12-17T19:00:00Z")
+  const rows = [
+    {day: "2026-12-17", focus_seconds: 7521},
+    {day: "2026-12-16", focus_seconds: 30898},
+    {day: "2026-12-04", focus_seconds: 3600},
+    {day: "2026-12-03", focus_seconds: 300},
+  ]
+  assert.deepEqual(focusLevels(rows, now), [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 3])
+  assert.equal(focusLevels([], now), null)
 })
