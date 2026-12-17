@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { JSDOM } from "jsdom"
 
 // Read only the public summary. Never execute scripts or load page resources.
@@ -73,6 +74,14 @@ export default async function({q, imports, data, account}, {enabled = false, ext
       throw new Error("Selected Promethee statistics unavailable")
     if (sections.includes("streak") && stats.streak)
       stats.activity = await activity(url, imports)
+    if (sections.includes("league") && stats.league) {
+      const league = stats.league.toLowerCase()
+      if (["bronze", "silver", "gold", "platinum", "diamond", "legend"].includes(league)) {
+        const badge = await readFile(new URL(`./leagues/${league}.png`, import.meta.url)).catch(() => null)
+        if (badge)
+          stats.badge = `data:image/png;base64,${badge.toString("base64")}`
+      }
+    }
     return {user: handle, sections, ...stats}
   }
   catch (error) {

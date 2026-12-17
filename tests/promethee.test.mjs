@@ -81,3 +81,22 @@ test("keeps the streak without dots if the image is unreadable or the palette ch
     assert.doesNotMatch(html, /<circle /)
   }
 })
+
+test("uses a distinct embedded badge for each known league and a trophy otherwise", async () => {
+  const badges = new Set()
+  for (const league of ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Legend", "Unknown"]) {
+    const axios = {get: () => ({data: mock({url}).data.replace("Legend", league)})}
+    const q = {promethee: true, "promethee.user": "y2_znt", "promethee.sections": "league"}
+    const promethee = await plugin({q, account: "user", data: {}, imports: {...imports, axios}}, {enabled: true})
+    const html = await ejs.renderFile("source/templates/classic/partials/promethee.ejs", {plugins: {promethee}})
+    if (league === "Unknown") {
+      assert.doesNotMatch(html, /<img /)
+      assert.match(html, /Unknown league/)
+    }
+    else {
+      assert.match(html, /<img src="data:image\/png;base64,iVBOR/)
+      badges.add(promethee.badge)
+    }
+  }
+  assert.equal(badges.size, 6)
+})
