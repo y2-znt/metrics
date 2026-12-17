@@ -81,11 +81,5 @@ jobs:
           plugin_languages_recent_categories: markup, programming
           plugin_notable: yes
           plugin_notable_organizations_skipped: mugetsudotdev, ClawCortexPlatForm
-      - uses: y2-znt/metrics@master
-        with:
-          filename: metrics.plugin.promethee.svg
-          token: NOT_NEEDED
-          base: ""
           plugin_promethee: yes
           plugin_promethee_user: y2_znt
-          plugins_errors_fatal: yes
