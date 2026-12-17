@@ -42,6 +42,7 @@ Plugins provide additional content and lets you customize rendered metrics.
   * [🎼 Music activity and suggestions <sub>`music`</sub>](/source/plugins/music/README.md)
   * [⏱️ Google PageSpeed <sub>`pagespeed`</sub>](/source/plugins/pagespeed/README.md)
   * [✒️ Recent posts <sub>`posts`</sub>](/source/plugins/posts/README.md)
+  * [🔥 Promethee <sub>`promethee`</sub>](/source/plugins/promethee/README.md)
   * [🗼 Rss feed <sub>`rss`</sub>](/source/plugins/rss/README.md)
   * [🗨️ Stack Overflow <sub>`stackoverflow`</sub>](/source/plugins/stackoverflow/README.md)
   * [🕹️ Steam <sub>`steam`</sub>](/source/plugins/steam/README.md)

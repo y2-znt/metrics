@@ -1,0 +1,8 @@
+- name: 🔥 Promethee - Public focus statistics
+  uses: y2-znt/metrics@master
+  with:
+    token: NOT_NEEDED
+    plugin_promethee: 'yes'
+    plugin_promethee_user: y2_znt
+    use_mocked_data: 'yes'
+    verify: 'yes'

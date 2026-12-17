@@ -180,6 +180,9 @@
     "leetcode":{
       "enabled": false,                 "//": "Enable leetcode plugin"
     },
+    "promethee":{
+      "enabled": false,                 "//": "Enable the Promethee plugin"
+    },
     "steam":{
       "token": "Steam token",
       "enabled": false,                 "//": "Enable steam plugin"

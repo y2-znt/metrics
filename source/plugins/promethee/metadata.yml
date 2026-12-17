@@ -1,0 +1,25 @@
+name: 🔥 Promethee
+category: social
+description: |
+  Display focus statistics from a public [Promethee](https://www.promethee.io) profile.
+examples:
+  default: https://raw.githubusercontent.com/y2-znt/metrics/master/source/plugins/promethee/preview.png
+index: 10
+supports: [user]
+scopes: []
+inputs:
+  plugin_promethee:
+    description: Enable the Promethee plugin
+    type: boolean
+    default: no
+  plugin_promethee_user:
+    description: Public Promethee username, with or without @
+    type: string
+    default: .user.login
+    preset: no
+  plugin_promethee_sections:
+    description: Displayed profile sections
+    type: array
+    format: comma-separated
+    values: [focus, sessions, streak, level, league, guild, followers]
+    default: focus, sessions, streak, level, league, guild, followers
