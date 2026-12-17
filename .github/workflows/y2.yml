@@ -89,3 +89,10 @@ jobs:
           plugin_wakatime: yes
           plugin_wakatime_sections: time, languages, languages-graphs, os
           plugin_wakatime_token: ${{ secrets.WAKATIME_TOKEN }}
+      - uses: y2-znt/metrics@master
+        with:
+          filename: metrics.plugin.promethee.svg
+          token: NOT_NEEDED
+          base: ""
+          plugin_promethee: yes
+          plugin_promethee_user: y2_znt

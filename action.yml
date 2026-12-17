@@ -1247,6 +1247,21 @@ inputs:
     default: <default-value>
 
   # ====================================================================================
+  # 🔥 Promethee
+
+  plugin_promethee:
+    description: Enable the Promethee plugin
+    default: <default-value>
+
+  plugin_promethee_user:
+    description: Public Promethee username, with or without @
+    default: <default-value>
+
+  plugin_promethee_sections:
+    description: Displayed profile sections
+    default: <default-value>
+
+  # ====================================================================================
   # 🕹️ Steam
 
   plugin_steam:

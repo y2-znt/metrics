@@ -1,0 +1,10 @@
+- name: Public focus statistics
+  uses: y2-znt/metrics@master
+  with:
+    filename: metrics.plugin.promethee.svg
+    token: NOT_NEEDED
+    base: ""
+    plugin_promethee: yes
+    plugin_promethee_user: y2_znt
+  prod:
+    skip: true

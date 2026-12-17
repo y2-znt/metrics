@@ -1,0 +1,38 @@
+<% if (plugins.promethee) {
+  const p = plugins.promethee
+  if (p.error) { %>
+    <div class="field error">Promethee: <%= p.error.message %></div>
+  <% } else {
+    const visible = key => p.sections.includes(key) && p[key]
+    const metrics = [["focus", "Focus time"], ["sessions", "Sessions"], ["streak", "Day streak"]].filter(([key]) => visible(key))
+    const details = [["league", "League"], ["guild", "Guild"], ["followers", "Followers"]].filter(([key]) => visible(key))
+  %>
+    <section class="promethee-card">
+      <div class="promethee-header">
+        <svg xmlns="http://www.w3.org/2000/svg" width="23" height="28" viewBox="0 0 24 30" aria-hidden="true">
+          <path fill="#ff7541" d="M12 0C14 9 0 11 2 21C3 26 7 29 12 29C22 29 26 18 19 10C19 14 17 15 16 15C19 7 15 3 12 0Z"/>
+          <path fill="#ffda91" d="M12 29C6 27 7 20 13 16C12 21 18 21 16 26Q15 29 12 29"/>
+        </svg>
+        <strong>Promethee</strong>
+        <span>@<%= p.user %></span>
+        <% if (visible("level")) { %><b>Level <%= p.level %></b><% } %>
+      </div>
+      <% if (metrics.length) { %>
+        <div class="promethee-stats">
+          <% for (const [key, label] of metrics) { %>
+            <div><small><%= label %></small><strong><%= p[key] %></strong></div>
+          <% } %>
+        </div>
+      <% } %>
+      <% if (details.length) { %>
+        <div class="promethee-details">
+          <% for (const [key, label] of details) { %>
+            <div><small><%= label %></small><strong><%= p[key] %></strong>
+              <% if (key === "league" && p.rank) { %><span> #<%= p.rank %></span><% } %>
+            </div>
+          <% } %>
+        </div>
+      <% } %>
+    </section>
+  <% }
+} %>

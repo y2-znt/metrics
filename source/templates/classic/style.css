@@ -1667,3 +1667,65 @@
     animation-play-state: paused !important;
     caret-color: transparent !important;
   }
+
+/* Promethee */
+  .promethee-card {
+    box-sizing: border-box;
+    max-width: 470px;
+    margin: 5px;
+    padding: 18px 20px;
+    border-radius: 16px;
+    background: radial-gradient(ellipse at 0 0, #402621, transparent 62%), #17171b;
+    color: #fff8f1;
+    font: 14px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .promethee-card > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .promethee-header strong {
+    font-size: 19px;
+    letter-spacing: -.6px;
+  }
+  .promethee-card span {
+    color: #c1b6b3;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .promethee-header b {
+    margin-left: auto;
+    border: 1px solid #77412e;
+    background: #39241e;
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 12px;
+    color: #ffad79;
+    white-space: nowrap;
+  }
+  .promethee-stats {
+    margin-top: 23px;
+    font-size: 26px;
+    letter-spacing: -.9px;
+  }
+  .promethee-stats > div, .promethee-details > div {
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  .promethee-stats > div:first-child, .promethee-details > div:first-child {
+    flex: 1.65;
+  }
+  .promethee-card small {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    color: #c1b6b3;
+    margin-bottom: 5px;
+  }
+  .promethee-details {
+    border-top: 1px solid #393438;
+    padding-top: 15px;
+    margin-top: 17px;
+  }
