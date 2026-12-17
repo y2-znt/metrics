@@ -1,40 +1,28 @@
-# Base image
 FROM node:20-bookworm-slim
-
-# Copy repository
-COPY . /metrics
 WORKDIR /metrics
 
-# Setup
-RUN chmod +x /metrics/source/app/action/index.mjs \
-  # Install latest chrome dev package, fonts to support major charsets and skip chromium download on puppeteer install
-  # Based on https://github.com/GoogleChrome/puppeteer/blob/master/docs/troubleshooting.md#running-puppeteer-in-docker
-  && apt-get update \
-  && apt-get install -y wget gnupg ca-certificates libgconf-2-4 \
-  && wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
-  && sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list' \
-  && apt-get update \
-  && apt-get install -y google-chrome-stable fonts-ipafont-gothic fonts-wqy-zenhei fonts-thai-tlwg fonts-kacst fonts-freefont-ttf libxss1 libx11-xcb1 libxtst6 lsb-release --no-install-recommends \
-  # Install deno for miscellaneous scripts
-  && apt-get install -y curl unzip \
-  && curl -fsSL https://deno.land/x/install/install.sh | DENO_INSTALL=/usr/local sh \
-  # Install ruby and nokogiri (licensed dependency). Nokogiri: pre-install with system libs
-  # then licensed; deps zlib1g-dev liblzma-dev patch xz-utils per nokogiri.org
-  && apt-get install -y ruby-full git g++ cmake pkg-config libssl-dev \
+# Keep system dependencies independent of the application and lockfile.
+SHELL ["timeout", "-k", "15s", "10m", "/bin/bash", "-eo", "pipefail", "-c"]
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl gnupg ca-certificates unzip \
+    ruby-full git g++ cmake pkg-config libssl-dev python3 \
     libxml2-dev libxslt1-dev zlib1g-dev liblzma-dev patch xz-utils \
-  && gem install nokogiri -- --use-system-libraries \
-  && gem install licensed \
-  # Install python for node-gyp
-  && apt-get install -y python3 \
-  # Clean apt/lists
-  && rm -rf /var/lib/apt/lists/* \
-  # Install node modules and rebuild indexes
-  && npm ci \
-  && npm run build
+  && curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
+  && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google.list \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends google-chrome-stable fonts-ipafont-gothic fonts-wqy-zenhei fonts-thai-tlwg fonts-kacst fonts-freefont-ttf libxss1 libx11-xcb1 libxtst6 lsb-release \
+  && rm -rf /var/lib/apt/lists/*
 
-# Environment variables
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD true
-ENV PUPPETEER_BROWSER_PATH "google-chrome-stable"
+RUN curl -fsSL https://deno.land/x/install/install.sh | DENO_INSTALL=/usr/local sh
+RUN apt-get update && apt-get install -y --no-install-recommends make && rm -rf /var/lib/apt/lists/*
+RUN gem install --no-document nokogiri -- --use-system-libraries
+RUN gem install --no-document licensed
 
-# Execute GitHub action
-ENTRYPOINT node /metrics/source/app/action/index.mjs
+# Puppeteer uses the system Chrome binary. Avoid downloading another browser.
+ENV PUPPETEER_SKIP_DOWNLOAD=true PUPPETEER_BROWSER_PATH=google-chrome-stable
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund --foreground-scripts --fetch-retries=2 --fetch-timeout=60000
+
+COPY . .
+RUN chmod +x source/app/action/index.mjs && npm run build
+ENTRYPOINT ["node", "/metrics/source/app/action/index.mjs"]

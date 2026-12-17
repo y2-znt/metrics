@@ -1598,8 +1598,14 @@ runs:
         else
           echo "Using a forked version"
           METRICS_IMAGE=metrics:forked-$METRICS_VERSION
-          # Use the image published by the fork's own workflow (y2-image.yml) when available
-          if [[ ! $METRICS_USE_PREBUILT_IMAGE =~ ^([Ff]alse|[Oo]ff|[Nn]o|0)$ ]]; then
+          if [[ ${METRICS_REQUIRE_MATCHING_IMAGE:-} == true ]]; then
+            tag=$(bash source/app/action/image-tag.sh) || exit 1
+            METRICS_IMAGE="ghcr.io/$(echo "$METRICS_SOURCE" | tr "[:upper:]" "[:lower:]")/metrics:$tag"
+            if ! docker image pull "$METRICS_IMAGE"; then
+              echo "::error::Cannot pull $METRICS_IMAGE. Check GHCR access or rerun Publish fork image."
+              exit 1
+            fi
+          elif [[ ! $METRICS_USE_PREBUILT_IMAGE =~ ^([Ff]alse|[Oo]ff|[Nn]o|0)$ ]]; then
             METRICS_FORK_IMAGE=ghcr.io/$(echo $METRICS_SOURCE | tr '[:upper:]' '[:lower:]')/metrics:master
             echo "Trying pre-built fork image $METRICS_FORK_IMAGE"
             if docker image pull $METRICS_FORK_IMAGE; then
@@ -1617,6 +1623,10 @@ runs:
         METRICS_IMAGE_NEEDS_BUILD="$?"
         set -e
         if [[ "$METRICS_IMAGE_NEEDS_BUILD" -gt "0" ]]; then
+          if [[ ${METRICS_REQUIRE_MATCHING_IMAGE:-} == true ]]; then
+            echo "::error::Matching image unavailable after pull"
+            exit 1
+          fi
           echo "Image $METRICS_IMAGE is not present locally, rebuilding it from Dockerfile"
           docker build -t $METRICS_IMAGE .
         else
