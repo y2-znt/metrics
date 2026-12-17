@@ -81,14 +81,6 @@ jobs:
           plugin_languages_recent_categories: markup, programming
           plugin_notable: yes
           plugin_notable_organizations_skipped: mugetsudotdev, ClawCortexPlatForm
-      - uses: lowlighter/metrics@latest
-        with:
-          filename: metrics.plugin.wakatime.svg
-          token: NOT_NEEDED
-          base: ""
-          plugin_wakatime: yes
-          plugin_wakatime_sections: time, languages, languages-graphs, os
-          plugin_wakatime_token: ${{ secrets.WAKATIME_TOKEN }}
       - uses: y2-znt/metrics@master
         with:
           filename: metrics.plugin.promethee.svg
