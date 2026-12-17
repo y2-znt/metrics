@@ -414,6 +414,8 @@ function quit(reason) {
     }, {retries, delay: retries_delay})
     if (!rendered)
       throw new Error("Could not render metrics")
+    if (q.promethee && _output === "svg" && !String(rendered).includes("Promethee"))
+      throw new Error("Missing Promethee section, refusing to publish an empty SVG")
     info("Status", "complete")
     info("MIME type", mime)
     const buffer = {

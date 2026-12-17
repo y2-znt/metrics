@@ -26,7 +26,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           # Missing base (new branch or force push) also requires a fresh image.
-          if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- Dockerfile .dockerignore package.json package-lock.json action.yml source/ .github/workflows/y2-image.yml; then
+          if git diff --quiet "$BEFORE" "$GITHUB_SHA" -- Dockerfile .dockerignore package.json package-lock.json action.yml source/ .github/scripts/ .github/workflows/y2-image.yml; then
             echo "rebuild=false" >> "$GITHUB_OUTPUT"
           else
             echo "rebuild=true" >> "$GITHUB_OUTPUT"
@@ -40,8 +40,10 @@ jobs:
     uses: ./.github/workflows/y2-image.yml
   github-metrics:
     needs: [changes, publish]
-    # Scheduled, manual and unrelated pushes skip image publication.
-    if: ${{ !cancelled() && !failure() }}
+    # A rerun of the render job must not bypass a cancelled publish.
+    if: >-
+      !cancelled() && !failure() &&
+      (needs.changes.outputs.rebuild != 'true' || needs.publish.result == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -49,13 +51,13 @@ jobs:
       packages: read
     steps:
       - uses: docker/login-action@v3
-        # The action can still build locally if GHCR is unavailable.
-        continue-on-error: true
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: y2-znt/metrics@master
+        env:
+          METRICS_REQUIRE_MATCHING_IMAGE: "true"
         with:
           token: ${{ secrets.METRICS_TOKEN }}
           filename: metrics.classic.svg
@@ -82,6 +84,8 @@ jobs:
           plugin_notable: yes
           plugin_notable_organizations_skipped: mugetsudotdev, ClawCortexPlatForm
       - uses: y2-znt/metrics@master
+        env:
+          METRICS_REQUIRE_MATCHING_IMAGE: "true"
         with:
           filename: metrics.plugin.promethee.svg
           token: NOT_NEEDED
